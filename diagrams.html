@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumen Store — System Diagrams</title>
+  <style>
+    :root { --bg:#f4f6fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#dbe3ee; --accent:#2563eb; --accent2:#0f766e; --warn:#b45309; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:32px 20px 12px; text-align:center; }
+    h1 { margin:0 0 6px; font-size:2rem; } header p { margin:0; color:var(--muted); }
+    main { max-width:1400px; margin:0 auto; padding:20px; display:grid; gap:24px; }
+    section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; overflow:auto; }
+    h2 { margin:0 0 4px; font-size:1.25rem; } .desc { margin:0 0 18px; color:var(--muted); }
+    svg { width:100%; height:auto; display:block; background:#fff; }
+    .note { font-size:13px; fill:#4b5563; }
+    table { width:100%; border-collapse:collapse; } th,td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:#f8fafc; }
+    ul { margin:0; padding-left:20px; } li { margin:6px 0; }
+    @media print { body{background:#fff;} section{break-inside:avoid;} }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Lumen Store — System Diagrams</h1>
+  <p>Static HTML/SVG diagrams derived from <code>Lumen_Store_System_Analysis.pdf</code> and the current codebase.</p>
+</header>
+<main>
+
+<section>
+  <h2>1. System Architecture</h2>
+  <p class="desc">Browser UI communicates with Express API; API reads/writes MySQL.</p>
+  <svg viewBox="0 0 1200 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System architecture diagram">
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+      <style>
+        .box{fill:#fff;stroke:#475569;stroke-width:2;rx:10;}
+        .group{fill:#f8fafc;stroke:#94a3b8;stroke-width:2;rx:14;}
+        .title{font:700 16px Arial; fill:#0f172a;}
+        .label{font:14px Arial; fill:#111827;}
+        .small{font:12px Arial; fill:#475569;}
+        .line{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arrow);}
+      </style>
+    </defs>
+    <rect class="group" x="20" y="30" width="360" height="340"/>
+    <text class="title" x="40" y="58">Browser UI</text>
+    <rect class="box" x="50" y="85" width="300" height="55"/><text class="label" x="70" y="108">index.html / app.js</text><text class="small" x="70" y="126">Catalogue + Cart</text>
+    <rect class="box" x="50" y="155" width="300" height="55"/><text class="label" x="70" y="178">admin.html / admin.js</text><text class="small" x="70" y="196">Admin panel</text>
+    <rect class="box" x="50" y="225" width="140" height="55"/><text class="label" x="65" y="248">api.js</text><text class="small" x="65" y="266">Fetch wrapper</text>
+    <rect class="box" x="210" y="225" width="140" height="55"/><text class="label" x="225" y="248">cart.js</text><text class="small" x="225" y="266">localStorage</text>
+    <path class="line" d="M200,140 L200,155"/><path class="line" d="M120,140 L120,225"/><path class="line" d="M280,140 L280,225"/>
+
+    <rect class="group" x="430" y="30" width="430" height="340"/>
+    <text class="title" x="450" y="58">Express Backend (Node.js)</text>
+    <rect class="box" x="470" y="85" width="350" height="60"/><text class="label" x="490" y="108">server.js</text><text class="small" x="490" y="126">CORS, JSON, static serving, error middleware</text>
+    <rect class="box" x="470" y="170" width="160" height="55"/><text class="label" x="490" y="193">routes/products.js</text>
+    <rect class="box" x="660" y="170" width="160" height="55"/><text class="label" x="680" y="193">routes/suppliers.js</text>
+    <rect class="box" x="565" y="245" width="160" height="55"/><text class="label" x="590" y="268">routes/sales.js</text>
+    <rect class="box" x="565" y="315" width="160" height="40"/><text class="label" x="585" y="340">utils.js validation</text>
+    <path class="line" d="M645,145 L550,170"/><path class="line" d="M645,145 L740,170"/><path class="line" d="M645,145 L645,245"/><path class="line" d="M550,225 L620,315"/><path class="line" d="M740,225 L670,315"/><path class="line" d="M645,300 L645,315"/>
+
+    <rect class="group" x="910" y="30" width="270" height="340"/>
+    <text class="title" x="930" y="58">MySQL — Store DB</text>
+    <ellipse cx="1045" cy="130" rx="95" ry="35" fill="#fff" stroke="#475569" stroke-width="2"/><text class="label" x="1012" y="135">Suppliers</text>
+    <ellipse cx="1045" cy="220" rx="95" ry="35" fill="#fff" stroke="#475569" stroke-width="2"/><text class="label" x="1015" y="225">Products</text>
+    <ellipse cx="1045" cy="310" rx="95" ry="35" fill="#fff" stroke="#475569" stroke-width="2"/><text class="label" x="1025" y="315">Sales</text>
+
+    <path class="line" d="M350,252 L470,115"/><text class="small" x="360" y="170">HTTP JSON /products, /suppliers, /sales</text>
+    <path class="line" d="M820,198 L950,130"/><path class="line" d="M820,198 L950,220"/><path class="line" d="M725,272 L950,310"/><text class="small" x="825" y="285">mysql2/promise + transactions</text>
+  </svg>
+</section>
+
+<section>
+  <h2>2. Use Case Diagram</h2>
+  <p class="desc">Customer and Store Admin interactions with Lumen Store.</p>
+  <svg viewBox="0 0 1200 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Use case diagram">
+    <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+    <style>
+      .actor{font:14px Arial; fill:#111827;} .uc{fill:#eff6ff;stroke:#2563eb;stroke-width:2;} .sys{fill:#fff;stroke:#94a3b8;stroke-width:2;rx:16;} .line{stroke:#334155;stroke-width:1.8;fill:none;} .t{font:13px Arial; fill:#111827;}
+    </style>
+    <!-- actors -->
+    <circle cx="90" cy="170" r="22" fill="#fff" stroke="#334155" stroke-width="2"/><line x1="90" y1="192" x2="90" y2="245" stroke="#334155" stroke-width="2"/><line x1="55" y1="210" x2="125" y2="210" stroke="#334155" stroke-width="2"/><line x1="90" y1="245" x2="65" y2="285" stroke="#334155" stroke-width="2"/><line x1="90" y1="245" x2="115" y2="285" stroke="#334155" stroke-width="2"/><text class="actor" x="58" y="310">Customer</text>
+
+    <circle cx="1110" cy="170" r="22" fill="#fff" stroke="#334155" stroke-width="2"/><line x1="1110" y1="192" x2="1110" y2="245" stroke="#334155" stroke-width="2"/><line x1="1075" y1="210" x2="1145" y2="210" stroke="#334155" stroke-width="2"/><line x1="1110" y1="245" x2="1085" y2="285" stroke="#334155" stroke-width="2"/><line x1="1110" y1="245" x2="1135" y2="285" stroke="#334155" stroke-width="2"/><text class="actor" x="1068" y="310">Store Admin</text>
+
+    <rect class="sys" x="220" y="40" width="760" height="440"/><text x="520" y="70" font="700 18px Arial" fill="#0f172a">Lumen Store System</text>
+
+    <!-- customer use cases -->
+    <ellipse class="uc" cx="430" cy="120" rx="145" ry="32"/><text class="t" x="368" y="124">Browse catalogue</text>
+    <ellipse class="uc" cx="430" cy="195" rx="145" ry="32"/><text class="t" x="360" y="199">Search / filter products</text>
+    <ellipse class="uc" cx="430" cy="270" rx="145" ry="32"/><text class="t" x="365" y="274">View product details</text>
+    <ellipse class="uc" cx="430" cy="345" rx="145" ry="32"/><text class="t" x="385" y="349">Manage cart</text>
+    <ellipse class="uc" cx="430" cy="420" rx="145" ry="32"/><text class="t" x="402" y="424">Checkout</text>
+
+    <!-- admin use cases -->
+    <ellipse class="uc" cx="770" cy="120" rx="165" ry="32"/><text class="t" x="677" y="124">View products / suppliers / sales</text>
+    <ellipse class="uc" cx="770" cy="195" rx="165" ry="32"/><text class="t" x="700" y="199">Add / delete products</text>
+    <ellipse class="uc" cx="770" cy="270" rx="165" ry="32"/><text class="t" x="700" y="274">Add / delete suppliers</text>
+    <ellipse class="uc" cx="770" cy="345" rx="165" ry="32"/><text class="t" x="725" y="349">Record a sale</text>
+    <ellipse class="uc" cx="770" cy="420" rx="165" ry="32"/><text class="t" x="730" y="424">Refresh data</text>
+
+    <!-- lines -->
+    <line class="line" x1="125" y1="220" x2="285" y2="120"/><line class="line" x1="125" y1="225" x2="285" y2="195"/><line class="line" x1="125" y1="230" x2="285" y2="270"/><line class="line" x1="125" y1="235" x2="285" y2="345"/><line class="line" x1="125" y1="240" x2="285" y2="420"/>
+    <line class="line" x1="1075" y1="220" x2="935" y2="120"/><line class="line" x1="1075" y1="225" x2="935" y2="195"/><line class="line" x1="1075" y1="230" x2="935" y2="270"/><line class="line" x1="1075" y1="235" x2="935" y2="345"/><line class="line" x1="1075" y1="240" x2="935" y2="420"/>
+  </svg>
+</section>
+
+<section>
+  <h2>3. Class / Domain Diagram</h2>
+  <p class="desc">Database entities and key application components.</p>
+  <svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Class diagram">
+    <defs><marker id="a3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+    <style>
+      .cls{fill:#fff;stroke:#334155;stroke-width:2;} .head{fill:#e0e7ff;stroke:#334155;stroke-width:2;} .name{font:700 15px Arial; fill:#111827;} .attr{font:13px Arial; fill:#111827;} .mult{font:12px Arial; fill:#334155;} .rel{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a3);} .dashed{stroke-dasharray:7 6;}
+    </style>
+    <!-- Supplier -->
+    <rect class="head" x="40" y="60" width="240" height="38"/><rect class="cls" x="40" y="98" width="240" height="100"/>
+    <text class="name" x="125" y="84">Supplier</text>
+    <text class="attr" x="55" y="125">+ SupplierID: int (PK)</text><text class="attr" x="55" y="147">+ SupplierName: string</text><text class="attr" x="55" y="169">+ ContactNumber: string</text>
+    <!-- Product -->
+    <rect class="head" x="360" y="40" width="260" height="38"/><rect class="cls" x="360" y="78" width="260" height="170"/>
+    <text class="name" x="460" y="64">Product</text>
+    <text class="attr" x="375" y="105">+ ProductID: int (PK)</text><text class="attr" x="375" y="127">+ ProductName: string</text><text class="attr" x="375" y="149">+ StockQuantity: int</text><text class="attr" x="375" y="171">+ Price: decimal</text><text class="attr" x="375" y="193">+ SupplierID: int (FK)</text><text class="attr" x="375" y="215">+ Category: string</text><text class="attr" x="375" y="237">+ ImageURL: string</text>
+    <!-- Sale -->
+    <rect class="head" x="700" y="60" width="250" height="38"/><rect class="cls" x="700" y="98" width="250" height="130"/>
+    <text class="name" x="805" y="84">Sale</text>
+    <text class="attr" x="715" y="125">+ SaleID: int (PK)</text><text class="attr" x="715" y="147">+ ProductID: int (FK)</text><text class="attr" x="715" y="169">+ QuantitySold: int</text><text class="attr" x="715" y="191">+ SaleDate: date</text><text class="attr" x="715" y="213">+ TotalAmount: decimal</text>
+    <!-- Cart -->
+    <rect class="head" x="120" y="330" width="300" height="38"/><rect class="cls" x="120" y="368" width="300" height="160"/>
+    <text class="name" x="252" y="354">Cart</text>
+    <text class="attr" x="135" y="395">+ storageKey: string</text><text class="attr" x="135" y="417">+ load()/save()/items()</text><text class="attr" x="135" y="439">+ add()/setQuantity()/remove()</text><text class="attr" x="135" y="461">+ count()/quantityOf()/clear()</text><text class="attr" x="135" y="490">Contains CartLine {ProductID, Quantity}</text>
+    <!-- APIServer -->
+    <rect class="head" x="560" y="330" width="360" height="38"/><rect class="cls" x="560" y="368" width="360" height="160"/>
+    <text class="name" x="695" y="354">API / Server</text>
+    <text class="attr" x="575" y="395">+ Express routes</text><text class="attr" x="575" y="417">+ MySQL connection pool</text><text class="attr" x="575" y="439">+ getProducts()/createSale()/checkout()</text><text class="attr" x="575" y="461">+ validation and error handling</text><text class="attr" x="575" y="490">Transactions + row locking for sales</text>
+
+    <!-- relationships -->
+    <path class="rel" d="M280,130 L360,130"/><text class="mult" x="290" y="122">1</text><text class="mult" x="330" y="122">0..*</text><text class="mult" x="295" y="148">supplies</text>
+    <path class="rel" d="M620,140 L700,140"/><text class="mult" x="630" y="132">1</text><text class="mult" x="675" y="132">0..*</text><text class="mult" x="640" y="158">sold in</text>
+    <path class="rel dashed" d="M420,430 L560,430"/><text class="mult" x="450" y="420">uses API</text>
+    <path class="rel dashed" d="M640,330 L540,248"/><text class="mult" x="590" y="290">reads/updates</text>
+    <path class="rel dashed" d="M780,330 L800,228"/><text class="mult" x="800" y="285">inserts</text>
+    <path class="rel dashed" d="M560,360 L210,198"/><text class="mult" x="330" y="290">reads/writes</text>
+  </svg>
+</section>
+
+<section>
+  <h2>4. Sequence Diagram — Customer Checkout</h2>
+  <p class="desc"><code>POST /sales/checkout</code>: validate, lock rows, check stock, insert sales, update stock, commit/rollback.</p>
+  <svg viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Checkout sequence diagram">
+    <defs><marker id="a4" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+    <style>
+      .lif{font:700 13px Arial; fill:#111827;} .msg{stroke:#334155;stroke-width:1.8;fill:none;marker-end:url(#a4);} .dash{stroke-dasharray:6 5;} .txt{font:12px Arial; fill:#111827;} .box{fill:#f8fafc;stroke:#94a3b8;}
+      .act{fill:#dbeafe;stroke:#2563eb;}
+    </style>
+    <!-- lifelines -->
+    <g stroke="#94a3b8" stroke-dasharray="6 6">
+      <line x1="90" y1="70" x2="90" y2="690"/><line x1="300" y1="70" x2="300" y2="690"/><line x1="500" y1="70" x2="500" y2="690"/><line x1="730" y1="70" x2="730" y2="690"/><line x1="980" y1="70" x2="980" y2="690"/>
+    </g>
+    <rect class="box" x="35" y="30" width="110" height="35"/><text class="lif" x="60" y="52">Customer</text>
+    <rect class="box" x="235" y="30" width="130" height="35"/><text class="lif" x="255" y="52">Catalogue UI</text>
+    <rect class="box" x="440" y="30" width="120" height="35"/><text class="lif" x="460" y="52">Cart/localStorage</text>
+    <rect class="box" x="655" y="30" width="150" height="35"/><text class="lif" x="670" y="52">Express /sales/checkout</text>
+    <rect class="box" x="925" y="30" width="110" height="35"/><text class="lif" x="958" y="52">MySQL</text>
+
+    <rect class="act" x="292" y="100" width="16" height="470"/><rect class="act" x="492" y="120" width="16" height="90"/><rect class="act" x="722" y="220" width="16" height="360"/><rect class="act" x="972" y="260" width="16" height="300"/>
+
+    <path class="msg" d="M90,110 L292,110"/><text class="txt" x="120" y="102">Browse / add product</text>
+    <path class="msg" d="M300,135 L492,135"/><text class="txt" x="340" y="127">add(ProductID, Qty)</text>
+    <path class="msg dash" d="M492,165 L300,165"/><text class="txt" x="360" y="157">cart updated</text>
+    <path class="msg" d="M90,200 L292,200"/><text class="txt" x="140" y="192">Click checkout</text>
+    <path class="msg" d="M300,225 L492,225"/><text class="txt" x="375" y="217">items()</text>
+    <path class="msg dash" d="M492,245 L300,245"/><text class="txt" x="345" y="237">[{ProductID, QuantitySold}]</text>
+    <path class="msg" d="M300,275 L722,275"/><text class="txt" x="430" y="267">POST /sales/checkout {items}</text>
+    <path class="msg" d="M730,305 L980,305"/><text class="txt" x="790" y="297">BEGIN TRANSACTION</text>
+
+    <rect x="640" y="330" width="430" height="210" fill="#fff7ed" stroke="#fb923c"/>
+    <text class="txt" x="650" y="348" font-weight="700">Loop: each product line (FOR UPDATE)</text>
+    <path class="msg" d="M730,375 L980,375"/><text class="txt" x="760" y="367">SELECT ... FOR UPDATE</text>
+    <path class="msg dash" d="M980,400 L730,400"/><text class="txt" x="800" y="392">locked row / stock</text>
+    <path class="msg" d="M730,430 L980,430"/><text class="txt" x="760" y="422">INSERT INTO Sales</text>
+    <path class="msg" d="M730,455 L980,455"/><text class="txt" x="760" y="447">UPDATE Products stock -= qty</text>
+    <text class="txt" x="650" y="490">Alt failure: missing product / insufficient stock => ROLLBACK + error response</text>
+    <path class="msg" d="M730,515 L980,515"/><text class="txt" x="790" y="507">ROLLBACK (on error)</text>
+
+    <path class="msg" d="M730,570 L980,570"/><text class="txt" x="835" y="562">COMMIT</text>
+    <path class="msg dash" d="M722,600 L300,600"/><text class="txt" x="430" y="592">201 {OrderTotal, Lines}</text>
+    <path class="msg" d="M300,630 L492,630"/><text class="txt" x="385" y="622">clear()</text>
+    <path class="msg dash" d="M292,660 L90,660"/><text class="txt" x="130" y="652">Show confirmation</text>
+  </svg>
+</section>
+
+<section>
+  <h2>5. Context Diagram</h2>
+  <p class="desc">Lumen Store as a single system with external actors and data stores.</p>
+  <svg viewBox="0 0 1200 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Context diagram">
+    <defs><marker id="a5" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+    <style>
+      .actor{font:14px Arial; fill:#111827;} .sys{fill:#dbeafe;stroke:#1d4ed8;stroke-width:3;} .store{fill:#fff;stroke:#475569;stroke-width:2;} .line{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a5);} .txt{font:12px Arial; fill:#111827;}
+    </style>
+    <circle cx="110" cy="150" r="24" fill="#fff" stroke="#334155" stroke-width="2"/><line x1="110" y1="174" x2="110" y2="230" stroke="#334155" stroke-width="2"/><line x1="75" y1="195" x2="145" y2="195" stroke="#334155" stroke-width="2"/><line x1="110" y1="230" x2="85" y2="270" stroke="#334155" stroke-width="2"/><line x1="110" y1="230" x2="135" y2="270" stroke="#334155" stroke-width="2"/><text class="actor" x="78" y="295">Customer</text>
+
+    <circle cx="110" cy="380" r="24" fill="#fff" stroke="#334155" stroke-width="2"/><line x1="110" y1="404" x2="110" y2="460" stroke="#334155" stroke-width="2"/><line x1="75" y1="425" x2="145" y2="425" stroke="#334155" stroke-width="2"/><line x1="110" y1="460" x2="85" y2="500" stroke="#334155" stroke-width="2"/><line x1="110" y1="460" x2="135" y2="500" stroke="#334155" stroke-width="2"/><text class="actor" x="70" y="520" transform="translate(0,-20)">Store Admin</text>
+
+    <circle class="sys" cx="560" cy="280" r="145"/>
+    <text x="485" y="255" font="700 22px Arial" fill="#0f172a">Lumen Store</text>
+    <text x="472" y="282" font="14px Arial" fill="#1f2937">Catalogue + Cart + Admin</text>
+    <text x="488" y="304" font="14px Arial" fill="#1f2937">Express API + MySQL</text>
+
+    <ellipse class="store" cx="980" cy="170" rx="140" ry="55"/><text x="940" y="165" font="700 15px Arial">MySQL</text><text x="895" y="188" font="13px Arial">Suppliers / Products / Sales</text>
+    <rect class="store" x="845" y="330" width="270" height="80" rx="12"/><text x="915" y="360" font="700 15px Arial">Browser localStorage</text><text x="895" y="385" font="13px Arial">Cart ProductIDs + Quantities</text>
+
+    <path class="line" d="M145,210 L420,245"/><text class="txt" x="220" y="205">Browse/search/details/cart/checkout</text>
+    <path class="line" d="M420,315 L145,395"/><text class="txt" x="220" y="370">Results / confirmation</text>
+    <path class="line" d="M145,430 L430,340"/><text class="txt" x="220" y="430">Manage records / record sale</text>
+    <path class="line" d="M690,235 L840,185"/><text class="txt" x="720" y="190">Read/write persistent data</text>
+    <path class="line" d="M840,205 L700,260"/><text class="txt" x="745" y="250">Data results</text>
+    <path class="line" d="M690,330 L845,360"/><text class="txt" x="730" y="335">Save/load cart lines</text>
+  </svg>
+</section>
+
+<section>
+  <h2>6. Entity Relationship Diagram (ERD)</h2>
+  <p class="desc">Physical/conceptual schema used by the app.</p>
+  <svg viewBox="0 0 1200 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ERD diagram">
+    <defs><marker id="a6" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+    <style>
+      .e{fill:#fff;stroke:#334155;stroke-width:2;} .h{fill:#dcfce7;stroke:#334155;stroke-width:2;} .name{font:700 15px Arial;} .f{font:13px Arial; fill:#111827;} .pk{font-weight:700;} .rel{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a6);} .card{font:12px Arial; fill:#334155;}
+    </style>
+    <!-- Suppliers -->
+    <rect class="h" x="40" y="90" width="290" height="40"/><rect class="e" x="40" y="130" width="290" height="110"/>
+    <text class="name" x="145" y="115">Suppliers</text>
+    <text class="f pk" x="55" y="155">PK SupplierID: INT AUTO_INCREMENT</text>
+    <text class="f" x="55" y="180">SupplierName: VARCHAR(100) NOT NULL</text>
+    <text class="f" x="55" y="205">ContactNumber: VARCHAR(15)</text>
+    <!-- Products -->
+    <rect class="h" x="430" y="50" width="330" height="40"/><rect class="e" x="430" y="90" width="330" height="210"/>
+    <text class="name" x="560" y="75">Products</text>
+    <text class="f pk" x="445" y="115">PK ProductID: INT AUTO_INCREMENT</text>
+    <text class="f" x="445" y="140">ProductName: VARCHAR(100) NOT NULL</text>
+    <text class="f" x="445" y="165">StockQuantity: INT NOT NULL</text>
+    <text class="f" x="445" y="190">Price: DECIMAL(10,2) NOT NULL</text>
+    <text class="f" x="445" y="215">FK SupplierID: INT NULL</text>
+    <text class="f" x="445" y="240">Category: VARCHAR(50)</text>
+    <text class="f" x="445" y="265">ImageURL: VARCHAR(255)</text>
+    <!-- Sales -->
+    <rect class="h" x="860" y="80" width="300" height="40"/><rect class="e" x="860" y="120" width="300" height="150"/>
+    <text class="name" x="990" y="105">Sales</text>
+    <text class="f pk" x="875" y="145">PK SaleID: INT AUTO_INCREMENT</text>
+    <text class="f" x="875" y="170">FK ProductID: INT NULL</text>
+    <text class="f" x="875" y="195">QuantitySold: INT NOT NULL</text>
+    <text class="f" x="875" y="220">SaleDate: DATE NOT NULL</text>
+    <text class="f" x="875" y="245">TotalAmount: DECIMAL(10,2)</text>
+
+    <path class="rel" d="M330,175 L430,175"/><text class="card" x="350" y="165">1</text><text class="card" x="400" y="165">0..*</text><text class="card" x="355" y="192">supplies</text>
+    <path class="rel" d="M760,185 L860,185"/><text class="card" x="775" y="175">1</text><text class="card" x="835" y="175">0..*</text><text class="card" x="790" y="202">has sales</text>
+  </svg>
+</section>
+
+<section>
+  <h2>7. Database Summary</h2>
+  <p class="desc">Main tables, attributes, and relationships.</p>
+  <table>
+    <thead><tr><th>Table</th><th>Main attributes</th><th>Relationship</th></tr></thead>
+    <tbody>
+      <tr><td><code>Suppliers</code></td><td><code>SupplierID</code> (PK), <code>SupplierName</code>, <code>ContactNumber</code></td><td>One supplier can be linked to many products.</td></tr>
+      <tr><td><code>Products</code></td><td><code>ProductID</code> (PK), <code>ProductName</code>, <code>StockQuantity</code>, <code>Price</code>, <code>SupplierID</code> (FK), <code>Category</code>, <code>ImageURL</code></td><td>Each product may reference one supplier; a product can appear in many sales.</td></tr>
+      <tr><td><code>Sales</code></td><td><code>SaleID</code> (PK), <code>ProductID</code> (FK), <code>QuantitySold</code>, <code>SaleDate</code>, <code>TotalAmount</code></td><td>Each sale record references one product.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Notes / Scope</h2>
+  <ul>
+    <li><strong>Source of truth:</strong> MySQL for products/suppliers/sales; browser <code>localStorage</code> only for cart line IDs/quantities.</li>
+    <li><strong>Transactional integrity:</strong> single sale and checkout use DB transactions with <code>SELECT ... FOR UPDATE</code> row locking.</li>
+    <li><strong>Validation:</strong> shared helpers in <code>utils.js</code>; central error middleware in <code>server.js</code>.</li>
+    <li><strong>Out of scope:</strong> customer accounts/authentication, payment gateway integration, delivery management.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
