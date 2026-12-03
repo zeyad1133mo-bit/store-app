@@ -270,7 +270,17 @@ p { color: var(--ink-soft); text-wrap: pretty; }
   text-decoration: none;
 }
 
+<<<<<<< HEAD
 /* ---------- 4. Header --------------------------------------------------- */
+=======
+/* ---------- 3. Announcement bar + header / navbar ---------- */
+.announce {
+  background: var(--ink); color: #f5f3ef;
+  text-align: center;
+  font-size: .78rem; font-weight: 500; letter-spacing: .02em;
+  padding: .45rem 1rem;
+}
+>>>>>>> 55e63e0eb073a4d91efd8bd56d44aaa2f4c35079
 
 .site-header {
   position: sticky;
@@ -357,7 +367,17 @@ p { color: var(--ink-soft); text-wrap: pretty; }
 }
 .searchbar input:focus { outline: none; }
 .searchbar input::placeholder { color: var(--ink-faint); }
+<<<<<<< HEAD
 .searchbar input::-webkit-search-cancel-button { cursor: pointer; }
+=======
+.searchbar__btn {
+  display: grid; place-items: center;
+  padding: .45rem; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.searchbar__btn:hover { background: var(--bg); color: var(--ink); }
+>>>>>>> 55e63e0eb073a4d91efd8bd56d44aaa2f4c35079
 
 .header-actions {
   display: flex;
@@ -748,6 +768,7 @@ p { color: var(--ink-soft); text-wrap: pretty; }
   opacity: .5;
 }
 
+<<<<<<< HEAD
 /* The cover text is duplicated in the card body (and the dialog title),
    so keep it for screen readers only. */
 .product-card__cover .cover-name,
@@ -761,6 +782,8 @@ p { color: var(--ink-soft); text-wrap: pretty; }
   white-space: nowrap;
 }
 
+=======
+>>>>>>> 55e63e0eb073a4d91efd8bd56d44aaa2f4c35079
 .product-card__body {
   display: flex;
   flex-direction: column;
