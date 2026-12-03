@@ -5,9 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage store — Lumen Store</title>
   <meta name="description" content="Manage products, suppliers, and sales for the Lumen Store.">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lumen-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (error) { /* storage may be unavailable — ignore */ }
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,10 +31,28 @@
         <span class="brand__mark" aria-hidden="true">L</span>
         Lumen
       </a>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="index.html">Catalogue</a>
-        <a href="admin.html" aria-current="page">Manage</a>
-      </nav>
+
+      <div class="header-actions">
+        <nav class="nav" aria-label="Main navigation">
+          <a href="index.html">Catalogue</a>
+          <a href="admin.html" aria-current="page">Manage</a>
+        </nav>
+
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" focusable="false">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -36,161 +66,214 @@
       </p>
     </section>
 
-    <section class="container" aria-labelledby="tools-heading">
+    <section class="container admin-shell" aria-labelledby="tools-heading">
       <h2 class="sr-only" id="tools-heading">Store tools</h2>
 
-      <p id="form-message" role="status" hidden></p>
+      <p id="form-message" role="status" aria-live="polite" hidden></p>
 
-      <div class="admin-grid">
-        <div class="card">
-          <h2>Add a product</h2>
-          <p class="muted">Name, price, and stock are required.</p>
-
-          <form class="form" id="add-product-form" novalidate>
-            <div class="field">
-              <label for="product-name">Name <span aria-hidden="true">*</span></label>
-              <input class="input" id="product-name" name="ProductName" type="text"
-                     autocomplete="off" required>
-            </div>
-
-            <div class="form-row">
-              <div class="field">
-                <label for="product-price">Price <span aria-hidden="true">*</span></label>
-                <input class="input" id="product-price" name="Price" type="number"
-                       inputmode="decimal" min="0" step="0.01" required>
-              </div>
-              <div class="field">
-                <label for="product-stock">Stock <span aria-hidden="true">*</span></label>
-                <input class="input" id="product-stock" name="StockQuantity" type="number"
-                       inputmode="numeric" min="0" step="1" required>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="field">
-                <label for="product-category">Category</label>
-                <input class="input" id="product-category" name="Category" type="text"
-                       autocomplete="off">
-              </div>
-              <div class="field">
-                <label for="product-supplier">Supplier</label>
-                <select class="select" id="product-supplier" name="SupplierID">
-                  <option value="">No supplier</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="product-image">Image URL</label>
-              <input class="input" id="product-image" name="ImageURL" type="text"
-                     autocomplete="off" placeholder="images/my-product.webp"
-                     aria-describedby="image-hint">
-              <span class="hint" id="image-hint">
-                Optional. Put the file in the images/ folder, e.g. images/coffee.webp.
-              </span>
-            </div>
-
-            <button class="btn btn--primary" type="submit" id="add-product-submit">Add product</button>
-          </form>
+      <div class="admin-toolbar">
+        <div class="admin-status">
+          <p id="api-status">Checking the API…</p>
         </div>
-
-        <div class="card">
-          <h2>Add a supplier</h2>
-          <p class="muted">The supplier name is required.</p>
-
-          <form class="form" id="add-supplier-form" novalidate>
-            <div class="field">
-              <label for="supplier-name">Name <span aria-hidden="true">*</span></label>
-              <input class="input" id="supplier-name" name="SupplierName" type="text"
-                     autocomplete="off" required>
-            </div>
-
-            <div class="field">
-              <label for="supplier-contact">Contact number</label>
-              <input class="input" id="supplier-contact" name="ContactNumber" type="text"
-                     autocomplete="off" maxlength="15" aria-describedby="contact-hint">
-              <span class="hint" id="contact-hint">Up to 15 characters.</span>
-            </div>
-
-            <button class="btn btn--primary" type="submit" id="add-supplier-submit">Add supplier</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Connection</h2>
-          <p class="muted" id="api-status">Checking the API…</p>
-          <button class="btn btn--ghost" type="button" id="api-retry">Refresh data</button>
-        </div>
+        <button class="btn btn--ghost btn--sm" type="button" id="api-retry">Refresh data</button>
       </div>
 
-      <section aria-labelledby="all-products-heading" style="margin-top: 2rem;">
-        <div class="section-head">
-          <h2 id="all-products-heading">All products</h2>
-          <span class="muted" id="product-count">0 products</span>
+      <div class="admin-tabs" role="tablist" aria-label="Store sections">
+        <button class="admin-tab is-active" type="button" role="tab" id="tab-products"
+                aria-selected="true" aria-controls="panel-products" data-tab="products">
+          Products
+        </button>
+        <button class="admin-tab" type="button" role="tab" id="tab-suppliers"
+                aria-selected="false" aria-controls="panel-suppliers" data-tab="suppliers" tabindex="-1">
+          Suppliers
+        </button>
+        <button class="admin-tab" type="button" role="tab" id="tab-sales"
+                aria-selected="false" aria-controls="panel-sales" data-tab="sales" tabindex="-1">
+          Sales
+        </button>
+      </div>
+
+      <!-- ---------- Products ---------- -->
+      <div class="admin-panel" id="panel-products" role="tabpanel" aria-labelledby="tab-products">
+        <div class="admin-grid">
+          <div class="card">
+            <h2>Add a product</h2>
+            <p class="muted">Name, price, and stock are required.</p>
+
+            <form class="form" id="add-product-form" novalidate>
+              <div class="field">
+                <label for="product-name">Name <span aria-hidden="true">*</span></label>
+                <input class="input" id="product-name" name="ProductName" type="text"
+                       autocomplete="off" required>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="product-price">Price <span aria-hidden="true">*</span></label>
+                  <input class="input" id="product-price" name="Price" type="number"
+                         inputmode="decimal" min="0" step="0.01" required>
+                </div>
+                <div class="field">
+                  <label for="product-stock">Stock <span aria-hidden="true">*</span></label>
+                  <input class="input" id="product-stock" name="StockQuantity" type="number"
+                         inputmode="numeric" min="0" step="1" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="product-category">Category</label>
+                  <input class="input" id="product-category" name="Category" type="text"
+                         autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="product-supplier">Supplier</label>
+                  <select class="select" id="product-supplier" name="SupplierID">
+                    <option value="">No supplier</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="product-image">Image URL</label>
+                <input class="input" id="product-image" name="ImageURL" type="text"
+                       autocomplete="off" placeholder="images/my-product.webp"
+                       aria-describedby="image-hint">
+                <span class="hint" id="image-hint">
+                  Optional. Put the file in the images/ folder, e.g. images/coffee.webp.
+                </span>
+              </div>
+
+              <button class="btn btn--primary" type="submit" id="add-product-submit">Add product</button>
+            </form>
+          </div>
+
+          <div class="card card--info">
+            <h2>Good to know</h2>
+            <p>
+              New products appear in the catalogue immediately. Leave the image
+              URL empty and the store will show a warm placeholder with the
+              product's initial instead.
+            </p>
+            <p>
+              Stock is reduced automatically after every sale, and the product
+              list refreshes from the API after each change.
+            </p>
+          </div>
         </div>
 
-        <div class="table-wrap">
-          <table class="table">
-            <caption class="sr-only">All products in the store</caption>
-            <thead>
-              <tr>
-                <th scope="col">Photo</th>
-                <th scope="col">Name</th>
-                <th scope="col">Category</th>
-                <th scope="col">Price</th>
-                <th scope="col">Stock</th>
-                <th scope="col">Supplier</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="product-table-body"></tbody>
-          </table>
-        </div>
-      </section>
+        <section aria-labelledby="all-products-heading">
+          <div class="section-head">
+            <h2 id="all-products-heading">All products</h2>
+            <span class="muted" id="product-count">0 products</span>
+          </div>
 
-      <section aria-labelledby="all-suppliers-heading" style="margin-top: 2rem;">
-        <div class="section-head">
-          <h2 id="all-suppliers-heading">All suppliers</h2>
-          <span class="muted" id="supplier-count">0 suppliers</span>
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">All products in the store</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Photo</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Stock</th>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="product-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ---------- Suppliers ---------- -->
+      <div class="admin-panel" id="panel-suppliers" role="tabpanel" aria-labelledby="tab-suppliers" hidden>
+        <div class="admin-grid">
+          <div class="card">
+            <h2>Add a supplier</h2>
+            <p class="muted">The supplier name is required.</p>
+
+            <form class="form" id="add-supplier-form" novalidate>
+              <div class="field">
+                <label for="supplier-name">Name <span aria-hidden="true">*</span></label>
+                <input class="input" id="supplier-name" name="SupplierName" type="text"
+                       autocomplete="off" required>
+              </div>
+
+              <div class="field">
+                <label for="supplier-contact">Contact number</label>
+                <input class="input" id="supplier-contact" name="ContactNumber" type="text"
+                       autocomplete="off" maxlength="15" aria-describedby="contact-hint">
+                <span class="hint" id="contact-hint">Up to 15 characters.</span>
+              </div>
+
+              <button class="btn btn--primary" type="submit" id="add-supplier-submit">Add supplier</button>
+            </form>
+          </div>
+
+          <div class="card card--info">
+            <h2>Good to know</h2>
+            <p>
+              Suppliers are linked to products. A supplier with products still
+              attached can't be deleted until those products are removed or
+              reassigned.
+            </p>
+            <p>
+              The supplier dropdown in the product form stays in sync with this
+              list automatically.
+            </p>
+          </div>
         </div>
 
-        <div class="table-wrap">
-          <table class="table">
-            <caption class="sr-only">All suppliers of the store</caption>
-            <thead>
-              <tr>
-                <th scope="col">ID</th>
-                <th scope="col">Name</th>
-                <th scope="col">Contact</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="supplier-table-body"></tbody>
-          </table>
-        </div>
-      </section>
+        <section aria-labelledby="all-suppliers-heading">
+          <div class="section-head">
+            <h2 id="all-suppliers-heading">All suppliers</h2>
+            <span class="muted" id="supplier-count">0 suppliers</span>
+          </div>
 
-      <section aria-labelledby="recent-sales-heading" style="margin-top: 2rem;">
-        <div class="section-head">
-          <h2 id="recent-sales-heading">Sales</h2>
-          <span class="muted" id="sale-count">0 sales</span>
-        </div>
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">All suppliers of the store</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Contact</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="supplier-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
 
-        <div class="table-wrap">
-          <table class="table">
-            <caption class="sr-only">All recorded sales</caption>
-            <thead>
-              <tr>
-                <th scope="col">Product</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Date</th>
-                <th scope="col">Total</th>
-              </tr>
-            </thead>
-            <tbody id="sale-table-body"></tbody>
-          </table>
-        </div>
-      </section>
+      <!-- ---------- Sales ---------- -->
+      <div class="admin-panel" id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
+        <section aria-labelledby="recent-sales-heading">
+          <div class="section-head">
+            <h2 id="recent-sales-heading">Sales</h2>
+            <span class="muted" id="sale-count">0 sales</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">All recorded sales</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody id="sale-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
@@ -203,5 +286,6 @@
 
   <script src="api.js"></script>
   <script src="admin.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

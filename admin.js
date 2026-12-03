@@ -48,8 +48,11 @@ function make(tag, className, text) {
 }
 
 function showMessage(text, isSuccess) {
+  /* Hide first so the toast animation restarts on every new message. */
+  message.hidden = true;
   message.textContent = text;
   message.className = isSuccess ? 'notice' : 'error';
+  void message.offsetWidth;
   message.hidden = false;
 }
 

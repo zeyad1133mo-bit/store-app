@@ -113,9 +113,10 @@ function makeProductCard(product) {
   const foot = make('div', 'product-card__foot');
 
   const stock = Number(product.StockQuantity);
+  const stockState = stock <= 0 ? 'badge--out' : stock <= 5 ? 'badge--low' : 'badge--in';
   const stockBadge = make(
     'span',
-    stock > 0 ? 'badge badge--inline badge--in' : 'badge badge--inline badge--out',
+    `badge badge--inline ${stockState}`,
     stock > 0 ? `${stock} in stock` : 'Out of stock'
   );
 
